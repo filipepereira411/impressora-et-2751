@@ -3,7 +3,7 @@
 Painel web simples alojado na Vercel para encontrar e aceder rapidamente à página de configuração da impressora **Epson ET-2750 Series (ET-2751)** na rede Wi-Fi local.
 
 🔗 **Acesso online:** [impressora-et-2751.vercel.app/printer.html](https://vercel.app)
-
+Site mais detalhado: https://printer-pearl.vercel.app/
 ---
 
 ## ✨ Funcionalidades
