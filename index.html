@@ -1,74 +1,190 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Impressora ET-2751</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detetor de Impressora</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #2563eb;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      margin: 0.25rem 0 0.5rem;
+      font-size: 1.5rem;
+    }
+    .subtitle {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .label {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    .value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    button, .btn-link {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .btn-link.disabled {
+      background: #e5e7eb;
+      color: #9ca3af;
+      pointer-events: none;
+    }
+    .lista-ips {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .lista-ips button {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 0.35rem 0.65rem;
+      margin: 0.25rem 0.25rem 0 0;
+      font-size: 0.8rem;
+    }
+  </style>
 </head>
 <body>
-  <main class="page">
-    <header class="hero">
-      <p class="eyebrow">Rede local</p>
-      <h1>Epson ET-2751</h1>
-      <p class="subtitle">Informação de ligação da impressora e do computador.</p>
-    </header>
+  <div class="container">
+    <div class="tag">Rede local</div>
+    <h1 id="tituloImpressora">HP ENVY 6000 / Epson ET-2751</h1>
+    <p class="subtitle">Informação de ligação da impressora na rede local.</p>
 
-    <section class="cards" aria-label="Detalhes da ligação">
-      <article class="card">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 9V2h12v7"/>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-            <rect x="6" y="14" width="12" height="8" rx="1"/>
-          </svg>
-        </div>
-        <p class="card-label">Impressora</p>
-        <p class="card-value" id="printer-name">Epson ET-2751</p>
-        <p class="card-note">Modelo</p>
-      </article>
+    <div class="card">
+      <div class="label">IP da impressora</div>
+      <div class="value" id="ipImpressora">A procurar...</div>
+      <div class="hint" id="estadoScan">A iniciar deteção automática na rede 192.168.1.x</div>
+      <div class="lista-ips" id="outrosIps"></div>
+    </div>
 
-      <article class="card">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="2" y1="12" x2="22" y2="12"/>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-          </svg>
-        </div>
-        <p class="card-label">IP da impressora</p>
-        <p class="card-value mono" id="printer-ip">192.168.1.254</p>
-        <p class="card-note" id="printer-ip-note">Endereço na rede local</p>
-      </article>
-
-      <article class="card">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2"/>
-            <line x1="8" y1="21" x2="16" y2="21"/>
-            <line x1="12" y1="17" x2="12" y2="21"/>
-          </svg>
-        </div>
-        <p class="card-label">IP deste PC</p>
-        <p class="card-value mono" id="pc-ip">192.168.1.88</p>
-        <p class="card-note">Este computador</p>
-      </article>
-    </section>
-
-    <section class="panel">
-      <h2>Ligação</h2>
-      <div class="link-row">
-        <span class="link-label">Página da impressora</span>
-        <a class="link-value" id="printer-link" href="http://192.168.1.254" target="_blank" rel="noopener noreferrer">http://192.168.1.254</a>
+    <div class="card">
+      <div class="label">Ligação</div>
+      <div class="actions">
+        <a id="linkImpressora" class="btn-link disabled" href="#" target="_blank">Abrir página da impressora</a>
+        <button id="btnProcurar" onclick="detetarImpressora()">Detetar novamente</button>
       </div>
-      <p class="hint" id="ip-warning" hidden></p>
-    </section>
+    </div>
 
-    <footer class="footer">
-      <p>Atualizado em <span id="updated-at"></span></p>
-    </footer>
-  </main>
+    <div class="hint" id="atualizadoEm"></div>
+  </div>
 
-  <script src="js/app.js" defer></script>
+  <script>
+    async function testarIP(ip) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 1500);
+      try {
+        await fetch(`http://${ip}`, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeout);
+        return ip;
+      } catch {
+        clearTimeout(timeout);
+        return null;
+      }
+    }
+
+    function selecionarIP(ip) {
+      document.getElementById('ipImpressora').textContent = ip;
+      const link = document.getElementById('linkImpressora');
+      link.href = `http://${ip}`;
+      link.textContent = `Página da impressora (http://${ip})`;
+      link.classList.remove('disabled');
+      document.getElementById('atualizadoEm').textContent =
+        'Atualizado em: ' + new Date().toLocaleTimeString('pt-PT');
+    }
+
+    async function detetarImpressora() {
+      const btn = document.getElementById('btnProcurar');
+      const ipEl = document.getElementById('ipImpressora');
+      const estadoEl = document.getElementById('estadoScan');
+      const outrosEl = document.getElementById('outrosIps');
+      const link = document.getElementById('linkImpressora');
+
+      btn.disabled = true;
+      ipEl.textContent = 'A procurar...';
+      estadoEl.textContent = 'A verificar IPs de 192.168.1.2 a 192.168.1.253...';
+      outrosEl.innerHTML = '';
+      link.classList.add('disabled');
+
+      // Ignora .1 e .254 (normalmente são o router) para focar na impressora
+      const promessas = [];
+      for (let i = 2; i <= 253; i++) {
+        promessas.push(testarIP(`192.168.1.${i}`));
+      }
+
+      const encontrados = (await Promise.all(promessas)).filter(Boolean);
+
+      if (encontrados.length > 0) {
+        selecionarIP(encontrados[0]);
+        estadoEl.textContent = `Detetado(s) ${encontrados.length} dispositivo(s) na rede local.`;
+
+        if (encontrados.length > 1) {
+          outrosEl.innerHTML = '<span>Outros IPs encontrados: </span>' +
+            encontrados.map(ip => `<button onclick="selecionarIP('${ip}')">${ip}</button>`).join('');
+        }
+      } else {
+        ipEl.textContent = 'Não detetada';
+        estadoEl.textContent =
+          'Nenhuma impressora encontrada. Nota: Se estiveres a abrir via HTTPS (Vercel), o navegador bloqueia pedidos HTTP locais.';
+      }
+
+      btn.disabled = false;
+    }
+
+    // Executa automaticamente ao abrir a página
+    window.addEventListener('DOMContentLoaded', detetarImpressora);
+  </script>
 </body>
 </html>
