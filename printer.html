@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Epson ET-2750 Series - Rede Local</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #003399;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      margin: 0.25rem 0 0.5rem;
+      font-size: 1.5rem;
+    }
+    .subtitle {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .label {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+      color: #111827;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    .status-ok {
+      color: #15803d;
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    button, .btn-link {
+      background: #003399;
+      color: #ffffff;
+      border: none;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .lista-ips {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .lista-ips button {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 0.35rem 0.65rem;
+      margin: 0.25rem 0.25rem 0 0;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="tag">Rede local</div>
+    <h1>Epson ET-2750 Series</h1>
+    <p class="subtitle">Painel de acesso rápido e deteção automática na rede local.</p>
+
+    <div class="card">
+      <div class="label">Modelo</div>
+      <div class="value">EPSON ET-2750 Series (ET-2751)</div>
+      <div class="hint">Firmware: 07.59.LW14NB</div>
+    </div>
+
+    <div class="card">
+      <div class="label">IP da impressora</div>
+      <div class="value" id="ipImpressora">192.168.1.65</div>
+      <div class="hint" id="estadoScan">A verificar ligação...</div>
+      <div class="lista-ips" id="outrosIps"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Ligação</div>
+      <div class="actions">
+        <a id="linkImpressora" class="btn-link" href="http://192.168.1.65" target="_blank">Abrir página (192.168.1.65)</a>
+        <button id="btnProcurar" class="secondary" onclick="detetarImpressora(true)">Procurar novo IP</button>
+      </div>
+    </div>
+
+    <div class="hint" id="atualizadoEm"></div>
+  </div>
+
+  <script>
+    const IP_CONHECIDO = '192.168.1.65';
+
+    async function testarIP(ip, tempo = 1200) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), tempo);
+      try {
+        await fetch(`http://${ip}`, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeout);
+        return ip;
+      } catch {
+        clearTimeout(timeout);
+        return null;
+      }
+    }
+
+    function atualizarInterface(ip, mensagem) {
+      document.getElementById('ipImpressora').textContent = ip;
+      const link = document.getElementById('linkImpressora');
+      link.href = `http://${ip}`;
+      link.textContent = `Abrir página (${ip})`;
+
+      const estadoEl = document.getElementById('estadoScan');
+      estadoEl.textContent = mensagem;
+      estadoEl.className = 'hint status-ok';
+
+      document.getElementById('atualizadoEm').textContent =
+        'Verificado às ' + new Date().toLocaleTimeString('pt-PT');
+    }
+
+    async function detetarImpressora(forcarScanCompleto = false) {
+      const btn = document.getElementById('btnProcurar');
+      const estadoEl = document.getElementById('estadoScan');
+      const outrosEl = document.getElementById('outrosIps');
+
+      btn.disabled = true;
+      outrosEl.innerHTML = '';
+      estadoEl.className = 'hint';
+
+      // 1. Testa primeiro o IP conhecido (192.168.1.65) para ser instantâneo
+      if (!forcarScanCompleto) {
+        estadoEl.textContent = `A confirmar ligação em ${IP_CONHECIDO}...`;
+        const ok = await testarIP(IP_CONHECIDO, 1500);
+        if (ok) {
+          atualizarInterface(IP_CONHECIDO, 'Impressora online e pronta.');
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      // 2. Se o .65 não responder (ou se clicares em "Procurar novo IP"), faz scan à rede
+      document.getElementById('ipImpressora').textContent = 'A procurar...';
+      estadoEl.textContent = 'A procurar na rede 192.168.1.2 – 192.168.1.253...';
+
+      const promessas = [];
+      for (let i = 2; i <= 253; i++) {
+        promessas.push(testarIP(`192.168.1.${i}`, 1500));
+      }
+
+      const encontrados = (await Promise.all(promessas)).filter(Boolean);
+
+      if (encontrados.length > 0) {
+        const escolhido = encontrados.includes(IP_CONHECIDO) ? IP_CONHECIDO : encontrados[0];
+        atualizarInterface(escolhido, `Detetado(s) ${encontrados.length} dispositivo(s) na rede.`);
+
+        if (encontrados.length > 1) {
+          outrosEl.innerHTML = '<span>Outros IPs ativos: </span>' +
+            encontrados.map(ip => `<button onclick="atualizarInterface('${ip}', 'IP selecionado manualmente.')">${ip}</button>`).join('');
+        }
+      } else {
+        document.getElementById('ipImpressora').textContent = IP_CONHECIDO + ' (Offline)';
+        estadoEl.textContent = 'Não foi possível contactar a impressora. Verifica se está ligada ou se o navegador permite HTTP.';
+      }
+
+      btn.disabled = false;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => detetarImpressora(false));
+  </script>
+</body>
+</html>
